@@ -1,0 +1,13 @@
+[package]
+name = "verifier-wasm"
+version = "0.1.0"
+edition = "2024"
+description = "protocol::ChainVerifier for the browser (wasm-bindgen), used by web-overlay"
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+protocol = { path = "../protocol" }
+# Must exactly match the installed wasm-bindgen-cli (cargo install wasm-bindgen-cli --version 0.2.130)
+wasm-bindgen = "=0.2.130"

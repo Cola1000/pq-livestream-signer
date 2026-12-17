@@ -1,0 +1,25 @@
+# Update pull requests. The workflow actions are pinned to commit SHAs; Dependabot keeps those pins
+# (and their version comments) current. Each pull request runs ci.yml.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7 # wait a week after a release, so a bad release can be pulled first
+    groups:
+      actions:
+        patterns: ["*"]
+
+  # A crypto crate update changes what the makalah measured (fips204 0.5.0; see README.md, "Catatan
+  # versi"), so review updates to fips204, ed25519-dalek and sha2 before merging them.
+  - package-ecosystem: cargo
+    directories: ["/", "/firmware", "/pico-bench", "/e4-dumper"]
+    schedule:
+      interval: monthly
+    cooldown:
+      default-days: 7
+    groups:
+      crates:
+        patterns: ["*"]

@@ -1,0 +1,52 @@
+:root {
+  --ok: #1a7f37;
+  --glitch: #9a6700;
+  --gap: #bc4c00;
+  --tamper: #cf222e;
+  --idle: #57606a;
+  font-family: system-ui, sans-serif;
+  color: #1f2328;
+  background: #f6f8fa;
+}
+main { max-width: 960px; margin: 0 auto; padding: 16px; }
+h2 { font-size: 1rem; margin: 20px 0 8px; }
+small { font-weight: normal; color: var(--idle); }
+.player { position: relative; background: #000; border-radius: 8px; overflow: hidden; }
+video { display: block; width: 100%; aspect-ratio: 16 / 9; }
+.badge {
+  position: absolute; top: 12px; left: 12px;
+  display: flex; align-items: center; gap: 8px;
+  padding: 6px 12px; border-radius: 999px;
+  color: #fff; font-weight: 600; font-size: 0.95rem;
+  background: var(--idle);
+}
+.badge .dot { width: 10px; height: 10px; border-radius: 50%; background: #fff; }
+.badge.ok { background: var(--ok); }
+.badge.glitch { background: var(--glitch); }
+.badge.gap { background: var(--gap); }
+.badge.tamper { background: var(--tamper); }
+.alert {
+  position: absolute; left: 12px; right: 12px; bottom: 56px;
+  padding: 10px 40px 10px 12px; border-radius: 6px;
+  background: var(--tamper); color: #fff;
+}
+.alert button {
+  position: absolute; right: 8px; top: 6px;
+  border: 0; background: none; color: #fff; font-size: 1.3rem; cursor: pointer;
+}
+.facts { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 16px; margin-top: 12px; font-size: 0.9rem; }
+.facts code { font-size: 0.8rem; word-break: break-all; }
+.label { color: var(--idle); margin-right: 4px; }
+table { width: 100%; border-collapse: collapse; font-size: 0.85rem; background: #fff; }
+th, td { text-align: left; padding: 4px 8px; border-bottom: 1px solid #d0d7de; }
+td.ok { color: var(--ok); font-weight: 600; }
+td.glitch { color: var(--glitch); font-weight: 600; }
+td.gap { color: var(--gap); font-weight: 600; }
+td.tamper { color: var(--tamper); font-weight: 600; }
+.attacker {
+  margin-top: 20px; padding: 8px 12px 12px;
+  border: 2px dashed #d0d7de; border-radius: 8px; background: #fff;
+}
+.attacker h2 { margin-top: 4px; }
+.attacker label { margin-right: 12px; }
+.attacker input { width: 3.5em; }

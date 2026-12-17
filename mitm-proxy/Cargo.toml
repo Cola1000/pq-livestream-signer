@@ -1,0 +1,14 @@
+[package]
+name = "mitm-proxy"
+version = "0.1.0"
+edition = "2024"
+description = "Test tooling: HLS origin, attacker proxy with the E3 attack modes, Rust viewer, and the E3 harness"
+
+[dependencies]
+protocol = { path = "../protocol" }
+host-signer = { path = "../host-signer" }
+getrandom = "0.4.3"
+axum = "0.8.9"
+tokio = { version = "1.54.1", features = ["rt-multi-thread", "macros", "net", "time", "sync", "fs"] }
+tower-http = { version = "0.7.1", features = ["fs", "set-header"] }
+reqwest = { version = "0.13.5", default-features = false }

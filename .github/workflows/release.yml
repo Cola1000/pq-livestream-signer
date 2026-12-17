@@ -1,0 +1,109 @@
+# Publishes a release for every push to main, after all checks in ci.yml pass.
+# The version is vMAJOR.MINOR.PATCH: MAJOR.MINOR comes from `version` in the root Cargo.toml, and
+# PATCH is one more than the last release of that MAJOR.MINOR (the first one is .0).
+name: Release
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+# One release at a time, in push order, so two releases never get the same version.
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  checks:
+    name: Checks
+    uses: ./.github/workflows/ci.yml
+    permissions:
+      contents: read
+      security-events: write
+      actions: read
+
+  release:
+    name: Build and publish
+    needs: checks
+    runs-on: windows-latest
+    permissions:
+      contents: write
+    env:
+      CARGO_TERM_COLOR: always
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0 # all tags, to find the last release
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31 # master
+        with:
+          toolchain: stable
+          targets: thumbv6m-none-eabi, wasm32-unknown-unknown
+      - uses: taiki-e/install-action@501bf3595e5fdb7b77ce4ef5d2296dfecfe6602c # v2.91.3
+        with:
+          tool: wasm-bindgen@0.2.130,flip-link,elf2uf2-rs
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          workspaces: |
+            . -> target
+            firmware -> target
+            pico-bench -> target
+            e4-dumper -> target
+
+      - name: Choose the version
+        id: version
+        shell: bash
+        run: |
+          # Windows checkouts have CRLF line endings, so strip \r before matching.
+          base=$(tr -d '\r' < Cargo.toml | sed -n 's/^version = "\([0-9]*\.[0-9]*\)\.[0-9]*"$/\1/p' | head -n 1)
+          if [ -z "$base" ]; then
+            echo "::error::No version = \"X.Y.Z\" line in Cargo.toml"
+            exit 1
+          fi
+          last=$(git tag --list "v$base.*" | sed "s/^v$base\.//" | grep -E '^[0-9]+$' | sort -n | tail -n 1 || true)
+          tag="v$base.$(( ${last:--1} + 1 ))"
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+          echo "Releasing $tag"
+
+      - name: Build the release files
+        shell: pwsh
+        env:
+          TAG: ${{ steps.version.outputs.tag }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $PSNativeCommandUseErrorActionPreference = $true
+          New-Item -ItemType Directory -Force dist, stage\tools | Out-Null
+
+          # Command-line tools for Windows
+          cargo build --release --locked --bins -p host-signer -p mitm-proxy -p experiment
+          foreach ($exe in 'host-signer', 'mitm-proxy', 'e3', 'e1') {
+            Copy-Item "target\release\$exe.exe" stage\tools
+          }
+          7z a -tzip "dist\plv-windows-x64-$env:TAG.zip" .\stage\tools\*
+
+          # Viewer page with the WASM verifier
+          cargo build -p verifier-wasm --release --locked --target wasm32-unknown-unknown
+          wasm-bindgen target\wasm32-unknown-unknown\release\verifier_wasm.wasm --target web --out-dir web-overlay\pkg
+          7z a -tzip "dist\web-overlay-$env:TAG.zip" .\web-overlay
+
+          # Pico firmware as UF2 (hold BOOTSEL while plugging in the Pico, then copy to RPI-RP2)
+          foreach ($crate in 'firmware', 'pico-bench', 'e4-dumper') {
+            Push-Location $crate
+            cargo build --release --locked
+            Pop-Location
+            elf2uf2-rs "$crate\target\thumbv6m-none-eabi\release\$crate" "dist\$crate-$env:TAG.uf2"
+          }
+
+      - name: Publish the release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TAG: ${{ steps.version.outputs.tag }}
+        run: |
+          cd dist
+          sha256sum -- * > SHA256SUMS.txt
+          cat SHA256SUMS.txt
+          gh release create "$TAG" ./* --target "$GITHUB_SHA" --title "$TAG" --generate-notes

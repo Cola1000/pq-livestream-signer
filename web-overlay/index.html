@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Verified livestream</title>
+<link rel="stylesheet" href="overlay.css">
+</head>
+<body>
+<main>
+  <section class="player">
+    <video id="video" muted autoplay playsinline controls></video>
+    <div id="badge" class="badge waiting">
+      <span class="dot"></span><span id="badge-text">Waiting for the first signed segment</span>
+    </div>
+    <div id="alert" class="alert" hidden>
+      <strong>Tampering detected</strong> <span id="alert-text"></span>
+      <button id="alert-close" type="button" aria-label="Dismiss">&times;</button>
+    </div>
+  </section>
+
+  <section class="facts">
+    <div><span class="label">Pinned key</span> <code id="fingerprint">loading…</code></div>
+    <div><span class="label">Last segment</span> <span id="last">–</span></div>
+    <div><span class="label">Browser verification</span> <span id="timing">–</span></div>
+    <div><span class="label">Counts</span> <span id="counts">–</span></div>
+  </section>
+
+  <section>
+    <h2>Segments</h2>
+    <table>
+      <thead><tr><th>#</th><th>seq</th><th>status</th><th>detail</th><th>verify</th></tr></thead>
+      <tbody id="log"></tbody>
+    </table>
+  </section>
+
+  <section class="attacker">
+    <h2>Test proxy <small>(test equipment, not part of the viewer)</small></h2>
+    <label>Attack
+      <select id="mode">
+        <option value="none">none</option>
+        <option value="drop">drop</option>
+        <option value="insert-unsigned">insert unsigned segment</option>
+        <option value="insert-foreign">insert segment signed with another key</option>
+        <option value="reorder">reorder</option>
+        <option value="replay">replay an old segment</option>
+        <option value="strip-manifest">strip manifests</option>
+        <option value="downgrade">downgrade (strip ML-DSA signature)</option>
+        <option value="resign">re-sign stream with attacker key</option>
+        <option value="substitute">substitute segment content</option>
+        <option value="loss">benign request loss</option>
+      </select>
+    </label>
+    <label>in <input id="in" type="number" min="1" max="10" value="2"> segments</label>
+    <label>loss <input id="loss" type="number" min="0" max="100" value="5"> %</label>
+    <button id="apply" type="button">Apply</button>
+    <span id="proxy-status"></span>
+  </section>
+</main>
+<script src="vendor/hls.min.js"></script>
+<script type="module" src="overlay.js"></script>
+</body>
+</html>

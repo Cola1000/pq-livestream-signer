@@ -1,0 +1,26 @@
+# Workspace: the root package `experiment` holds the measurement programs; the other members follow
+# the architecture in the research plan. The Pico firmware crates (firmware/, pico-bench/, e4-dumper/)
+# use the thumbv6m target and their own Cargo.lock, so they are not part of the workspace.
+[workspace]
+members = ["protocol", "host-signer", "verifier-wasm", "mitm-proxy"]
+exclude = ["pico-bench", "firmware", "e4-dumper"]
+
+[package]
+name = "experiment"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+ascon-hash = "0.4.0"
+ed25519-dalek = "3.0.0"
+fips204 = { version = "0.5.0", features = ["ml-dsa-44"] }
+libcrux-ml-dsa = { version = "0.0.12", features = ["mldsa44"] }
+ml-dsa = "0.1.2"
+rand = "0.10.4"
+protocol = { path = "protocol" }
+sha2 = "0.11.3"
+
+# Measurements are taken from a release build (cargo run --release)
+[profile.release]
+lto = true
+codegen-units = 1

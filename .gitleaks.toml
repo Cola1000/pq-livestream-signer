@@ -1,0 +1,11 @@
+# Gitleaks: the default rules, minus two kinds of known false positives.
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "Published test vectors (RFC 8032, NIST ACVP): their keys are public by design"
+paths = ['''(^|/)protocol/tests/data/''']
+
+[[allowlists]]
+description = "Cargo lockfiles: crate names (such as libcrux-secrets) and checksums, not secrets"
+paths = ['''(^|/)Cargo\.lock$''']

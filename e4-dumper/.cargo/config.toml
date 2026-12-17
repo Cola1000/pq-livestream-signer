@@ -1,0 +1,15 @@
+[build]
+target = "thumbv6m-none-eabi"    # RP2040 (Cortex-M0+)
+
+[target.thumbv6m-none-eabi]
+# No debug probe: hold BOOTSEL while plugging in the Pico, then `cargo run --release`
+# copies the UF2 file to the RPI-RP2 drive.
+runner = "elf2uf2-rs -d"
+# flip-link puts the stack below static data, so a stack overflow becomes a HardFault
+# instead of silently overwriting memory (important: corrupted memory could produce a wrong signature).
+linker = "flip-link"
+rustflags = [
+  "-C", "link-arg=--nmagic",
+  "-C", "link-arg=-Tlink.x",
+  "-C", "link-arg=-Tlink-rp.x",
+]

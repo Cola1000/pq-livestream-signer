@@ -1,0 +1,15 @@
+# Build output (cargo, wasm-bindgen); the release workflow builds these
+target/
+/web-overlay/pkg/
+
+# Experiment keys. keys/pc/signer.key is a secret: anyone who has it can sign as the streamer.
+# Make your own with `host-signer keygen keys/pc` and `host-signer pico-provision keys/pico`.
+/keys/
+*.key
+
+# Experiment output (CSV, TXT, JSON, attack clips), written by the scripts
+/results/
+*.mp4
+
+*.zip
+/.claude/

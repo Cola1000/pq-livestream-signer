@@ -1,0 +1,14 @@
+[package]
+name = "protocol"
+version = "0.1.0"
+edition = "2024"
+description = "Segment manifests, hash chain, the Ed25519 + ML-DSA-44 hybrid rule, and the verifier (no_std)"
+
+[dependencies]
+# no_std: also used by the Pico firmware and verifier-wasm
+ed25519-dalek = { version = "3.0.0", default-features = false, features = ["fast", "zeroize"] }
+fips204 = { version = "0.5.0", default-features = false, features = ["ml-dsa-44"] }
+sha2 = { version = "0.11.3", default-features = false }
+
+[dev-dependencies]
+serde_json = "1.0.157"

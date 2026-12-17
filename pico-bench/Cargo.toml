@@ -1,0 +1,42 @@
+[package]
+name = "pico-bench"
+version = "0.1.0"
+edition = "2024"
+description = "Go/no-go test: Ed25519, ML-DSA-44 and the hybrid on the Raspberry Pi Pico (RP2040)"
+
+[features]
+default = ["fast-mldsa"]
+# Default build: ML-DSA-44 from fips204 and libcrux-ml-dsa
+fast-mldsa = ["dep:fips204", "dep:libcrux-ml-dsa"]
+# Alternative build (--no-default-features --features rustcrypto): ML-DSA-44 from the `ml-dsa` crate
+rustcrypto = ["dep:ml-dsa"]
+# Experiment E1 (--no-default-features --features e1): 1000 runs of Ed25519, fips204 and the hybrid, with p95
+e1 = ["dep:fips204"]
+
+[dependencies]
+# Cryptography (validated crates; no hand-written primitives)
+ed25519-dalek = "3.0.0"                                                                    # default features: fast + zeroize
+fips204 = { version = "0.5.0", default-features = false, features = ["ml-dsa-44"], optional = true }
+libcrux-ml-dsa = { version = "0.0.12", default-features = false, features = ["mldsa44"], optional = true }
+ml-dsa = { version = "0.1.2", default-features = false, features = ["zeroize"], optional = true }  # no alloc
+sha2 = { version = "0.11.3", default-features = false }
+
+# Embassy for the RP2040 (versions must match each other: embassy-rp 0.10 uses embassy-usb 0.6)
+embassy-executor = { version = "0.10.0", features = ["platform-cortex-m", "executor-thread"] }
+embassy-rp = { version = "0.10.0", features = ["rp2040", "time-driver", "critical-section-impl"] }
+embassy-time = "0.5.2"
+embassy-usb = "0.6.0"
+embassy-sync = "0.8.0"
+embassy-futures = "0.1.2"
+
+cortex-m = { version = "0.7.10", features = ["inline-asm"] }
+cortex-m-rt = "0.7.7"
+critical-section = "1.2.0"
+static_cell = "2.1.1"
+portable-atomic = { version = "1.15.0", features = ["critical-section"] }  # Cortex-M0+ has no atomic CAS
+
+[profile.release]
+opt-level = 3
+lto = "fat"
+codegen-units = 1
+debug = 2          # debug info is not written to flash
