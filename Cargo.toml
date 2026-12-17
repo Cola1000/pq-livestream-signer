@@ -14,7 +14,7 @@ edition = "2024"
 ascon-hash = "0.4.0"
 ed25519-dalek = "3.0.0"
 fips204 = { version = "0.5.0", features = ["ml-dsa-44"] }
-libcrux-ml-dsa = { version = "0.0.12", features = ["mldsa44"] }
+libcrux-ml-dsa = { version = "0.0.13", features = ["mldsa44"] }
 ml-dsa = "0.1.2"
 rand = "0.10.4"
 protocol = { path = "protocol" }
