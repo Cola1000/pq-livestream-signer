@@ -13,8 +13,8 @@ zeroize = { version = "1.9.2", default-features = false }
 embassy-executor = { version = "0.10.0", features = ["platform-cortex-m", "executor-thread"] }
 embassy-rp = { version = "0.10.0", features = ["rp2040", "time-driver", "critical-section-impl"] }
 embassy-time = "0.5.2"
-embassy-usb = "0.6.0"
-embassy-sync = "0.8.0"
+embassy-usb = "0.7.0"
+embassy-sync = "0.9.0"
 embassy-futures = "0.1.2"
 
 cortex-m = { version = "0.7.10", features = ["inline-asm"] }
